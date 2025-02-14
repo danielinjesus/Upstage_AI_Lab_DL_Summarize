@@ -1,0 +1,16 @@
+torch==1.13.0
+torchaudio==0.13.0
+pytorch_lightning==2.1.2
+pandas==2.1.4
+numpy==1.23.5
+wandb==0.16.1
+tqdm==4.66.1
+transformers==4.35.2
+rouge==1.0.1
+jupyter==1.0.0
+jupyterlab==4.0.9
+optuna==3.2.0
+slack-sdk==3.21.3
+pytz
+sentencepiece==0.1.97 
+#pip install -r requirements.txt

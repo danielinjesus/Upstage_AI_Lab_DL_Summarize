@@ -1,0 +1,170 @@
+from openai import OpenAI; import os, pandas as pd; from tqdm import tqdm
+from datetime import datetime; import wandb; from pathlib import Path
+import matplotlib.pyplot as plt; import seaborn as sns
+
+test_df = pd.read_csv('/data/ephemeral/home/baseline/data/test.csv')
+result_folder = '/data/ephemeral/home/upstageailab-nlp-summarization-nlp_s2/Daun/dev/solar_basic/solar_basic_result'
+client = OpenAI(api_key="", base_url="https://api.upstage.ai/v1/solar")
+
+system_prompt0 = {
+"role": "system",
+    "content": """
+    You are a highly capable LLM participating in a summarization competition. Your task is as follows: \n
+    1. You will be provided with a sample dialogue and its corresponding summary.\n
+    2. Analyze the relationship between the sample dialogue and the summary. Specifically, identify key patterns, themes, and strategies used in the summarization process (e.g., capturing the main points, removing redundancies, and simplifying language).\n
+    3. You will then be given a different dialogue. Based on the patterns you identified, generate a concise and accurate summary of the new dialogue.\n """}
+
+summary_final = []
+for dialogue in test_df['dialogue']:
+    dialogue = dialogue.replace('\n', ' ').strip()
+    chat_history = []; chat_history.append(system_prompt0)
+    chat_history_log = []; chat_history_log.append("system_prompt0")
+    user_prompt0 = {"role": "user",
+        "content": f""" 
+        instructions: The following special words should not be changed if used in summarization \n
+        
+        "'#Person1#', '#Person2#', '#Person3#', '#Person4#', '#Person5#', '#Person6#', '#Person7#', '#Email#', '#DateOfBirth#', '#CarNumber#', '#CardNumber#', '#PassportNumber#', '#SSN#', '#PhoneNumber#', '#Address#'"\n
+        
+    sample_dialogue1: 
+    #Person1#: 오늘 저녁에 뭐 먹을 거야?
+    #Person2#: 뭐 요리 할 건데?
+    #Person1#: 아무것도 안 만들 거야.
+    #Person2#: 먹을 계획이라면, 만들어야지.
+    #Person1#: 뭘 요리해야 하지?
+    #Person2#: 뭘 먹고 싶은데?
+    #Person1#: 나는 치킨과 감자가 먹고 싶어.
+    #Person2#: 맛있겠는데.
+    #Person1#: 너 언제 만들 거야?
+    #Person2#: 나는 오늘 저녁에 요리할 계획이 없어.
+    #Person1#: 좋아, 내가 만들게.
+    #Person2#: 그럴 거란 걸 이미 알고 있었어.\n
+
+    sample_summary1: 
+    #Person2#는 오늘 저녁에 요리할 계획이 없으므로, #Person1#이 만들 것이다.\n
+
+    dialogue to be summarized:\n
+    {dialogue}\n\n
+    Please provide the summary below:\n    
+    """}
+    chat_history.append(user_prompt0); chat_history_log.append("user_prompt0")
+    
+    summary0 = client.chat.completions.create(
+        model="solar-1-mini-chat",
+        messages=chat_history, temperature=0.5, top_p=0.7).choices[0].message.content.strip()
+    
+    print(f"summary0 : {summary0}")
+    
+    assistant_propmt0 = {
+        "role":"assistant",
+        "content": summary0   }    
+    
+    user_prompt1 = {
+    "role": "user",
+    "content": f"""
+Revise your summary to reduce its length to 87 characters while keeping key information only.
+
+# Original Summary:
+{summary0}
+
+# Example:
+Original: "The meeting discussed the agenda, goals, and outcomes of the project."
+Revised: "The meeting covered project goals and outcomes."
+
+# Your Revised Summary:
+"""}
+    
+    chat_history.append(assistant_propmt0)
+    chat_history.append(user_prompt1)    
+    chat_history_log.append("assistant_propmt0")
+    chat_history_log.append("user_prompt1")
+        
+    summary1 = client.chat.completions.create(
+         model="solar-1-mini-chat",
+        messages=chat_history, temperature=0.5, top_p=0.7).choices[0].message.content.strip()
+    
+    print(f"summary1 : {summary1}")
+    
+    assistant_propmt1 = {
+    "role":"assistant", "content": summary1  }    
+
+    user_prompt2 = {"role": "user",
+                "content": f""" Revise your summary in the sight of the following perspective. \n\
+                     # [대화를 1인칭이나 2인칭 관점에서가 아니라 제 3자의 관점에서 요약한다.]\n
+                     
+                    # your summary: \n\
+                    {summary1}\n\
+                        
+                    # your revised summary: \n\
+                        """}
+    chat_history.append(assistant_propmt1)
+    chat_history.append(user_prompt2)
+    chat_history_log.append("assistant_propmt1")
+    chat_history_log.append("user_prompt2")
+    
+    summary2 = client.chat.completions.create(
+         model="solar-1-mini-chat",
+        messages=chat_history, temperature=0.5, top_p=0.7).choices[0].message.content.strip()
+    
+    print(f"summary2 : {summary2}") 
+    
+    assistant_propmt2 = {
+    "role":"assistant", "content": summary2 }  
+    
+    user_prompt3 = {
+        "role": "user",
+        "content": f"""
+        Revise your summary to end with declarative sentences in plain style ('~이다').
+        Original summary:
+        {summary2}
+        
+        Example of declarative style:
+        - "그는 매우 바쁜 하루를 보냈다."
+        - "이 영화는 최고의 흥행작 중 하나이다."
+        
+        Revise the summary below:
+        """
+    }    
+    chat_history.append(assistant_propmt2)
+    chat_history.append(user_prompt3)
+    chat_history_log.append("assistant_propmt2")
+    chat_history_log.append("user_prompt3")
+    
+    summary3 = client.chat.completions.create(
+         model="solar-1-mini-chat",
+        messages=chat_history, temperature=0.5, top_p=0.7).choices[0].message.content.strip()
+    
+    print(f"summary3 : {summary3}")
+    summary_final.append(summary3)
+    
+    print(chat_history_log)
+
+test_result = pd.DataFrame( {   "fname" : test_df['fname'],  "summary" : summary_final   } )
+file_name = os.path.splitext(os.path.basename(__file__))[0]
+test_result.to_csv(os.path.join(result_folder, f'{file_name}.csv'), index=False)
+
+formatted_time = datetime.now().strftime("%m%d_%H%M")
+wandb_dir="/data/ephemeral/home/upstageailab-nlp-summarization-nlp_s2/wandb"
+wandb.init(
+    project="NLP_Daun",
+    name=f"DAUN_solar_{formatted_time}_{file_name}",
+    dir=wandb_dir,
+    config={    
+        "py_file_name": file_name,        
+    }
+)
+
+test_result['summary_len'] = test_result['summary'].apply(lambda x: len(x))
+sns.histplot(test_result['summary_len'], kde=True, bins=30, alpha=0.6, color='blue')
+plt.title('Daun - length'); plt.xlabel('length'); plt.ylabel('Frequency');
+wandb.log({"len 길이 통계": test_result['summary_len'].describe(), "길이_그래프": wandb.Image(plt)})
+plt.close(); wandb.finish()
+
+# chat_history = []
+# chat_history.append({  "role": "user",  "content": user_prompt })
+    # Step 2: Use the chat history to generate the chatbot's response.
+    # messages = [system_prompt] + chat_history 
+    # # Step 4: Append the Solar response to the chat history.
+    # chat_history.append({
+    #     "role": "assistant",
+    #     "content": solar_response
+    # })
