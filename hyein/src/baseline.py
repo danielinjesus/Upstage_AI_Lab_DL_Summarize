@@ -31,8 +31,8 @@ import gc
 from slack_sdk import WebClient
 from slack_sdk.errors import SlackApiError
 
-channel_id = "C087LT1TWSZ"
-slack_token = "xoxb-7626201013591-8332925909984-BNXdvG6yaStJlqta3vufhsi5"
+channel_id = ""
+slack_token = ""
 client = WebClient(token=slack_token)
     
 my_name = "JHI"

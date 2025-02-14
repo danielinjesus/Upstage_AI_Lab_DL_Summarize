@@ -91,12 +91,4 @@ training:
   save_total_limit: null
   seed: 42
   warmup_ratio: 0.1
-<<<<<<< HEAD
   weight_decay: 0.01
-=======
-  weight_decay: 0.014830445951769348
-wandb:
-  entity: byte_busters
-  name: JHI_digit82/kobart-summarization_01/22/15/36
-  project: NLP_JHI
->>>>>>> 4d12e417c61865ef3da8dc2e77ce316412c002a8
