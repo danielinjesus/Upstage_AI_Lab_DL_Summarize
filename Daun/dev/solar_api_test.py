@@ -5,7 +5,7 @@ import time
 from tqdm import tqdm
 from rouge import Rouge # 모델의 성능을 평가하기 위한 라이브러리입니다.
 from openai import OpenAI # openai==1.2.0
-UPSTAGE_API_KEY = "up_CV6neInxUsa4VWdauqE6P5nQTYEgv" # upstage.ai에서 발급받은 API KEY를 입력해주세요.
+UPSTAGE_API_KEY = "" # upstage.ai에서 발급받은 API KEY를 입력해주세요.
 client = OpenAI(
     api_key=UPSTAGE_API_KEY,
     base_url="https://api.upstage.ai/v1/solar" )
